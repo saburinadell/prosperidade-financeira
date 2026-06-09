@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financeiro — Sabrina</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300&family=DM+Mono:wght@300;400;500&family=Syne:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F5F0;
+  --bg2: #EFEDE7;
+  --card: #FDFCFA;
+  --ink: #1C1A16;
+  --ink2: #6A6459;
+  --ink3: #A09890;
+  --green: #2A6348;
+  --green-bg: #DCF0E5;
+  --red: #B03020;
+  --red-bg: #F7E5E1;
+  --gold: #8A6510;
+  --gold-bg: #F5EDD4;
+  --blue: #1A4A7A;
+  --blue-bg: #DDE8F5;
+  --border: #DDD8CF;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: 'DM Mono', monospace; min-height: 100vh; }
+
+/* HEADER */
+.hdr { background: var(--ink); padding: 1.5rem 1.25rem 0; }
+.hdr-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+.hdr-label { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 4px; }
+.hdr-name { font-family: 'Fraunces', serif; font-size: 26px; color: #fff; line-height: 1; }
+.hdr-date { font-size: 10px; color: rgba(255,255,255,0.4); text-align: right; }
+.hdr-saldo { background: rgba(255,255,255,0.06); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.hdr-saldo-label { font-size: 10px; color: rgba(255,255,255,0.5); }
+.hdr-saldo-val { font-family: 'Fraunces', serif; font-size: 22px; color: #7FE5AA; }
+
+/* TABS */
+.tabs { display: flex; overflow-x: auto; gap: 0; border-top: 1px solid rgba(255,255,255,0.08); }
+.tab { font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.4); padding: 11px 14px; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; background: none; border-top: none; border-left: none; border-right: none; transition: all 0.15s; }
+.tab.active { color: #fff; border-bottom-color: #fff; }
+
+/* CONTENT */
+.pane { display: none; padding: 1.1rem; }
+.pane.active { display: block; }
+
+/* CARDS */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; margin-bottom: 10px; }
+.card-title { font-family: 'Syne', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3); margin-bottom: 12px; }
+
+/* CONTAS */
+.contas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.conta { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; cursor: pointer; transition: all 0.15s; }
+.conta:hover { border-color: var(--ink3); }
+.conta.selected { border-color: var(--ink); background: var(--ink); }
+.conta.selected .conta-nome { color: rgba(255,255,255,0.6); }
+.conta.selected .conta-val { color: #7FE5AA; }
+.conta-nome { font-size: 10px; color: var(--ink3); margin-bottom: 3px; font-family: 'Syne', sans-serif; font-weight: 600; letter-spacing: 0.05em; }
+.conta-val { font-family: 'Fraunces', serif; font-size: 18px; color: var(--ink); }
+.conta-sub { font-size: 9px; color: var(--ink3); margin-top: 2px; }
+
+/* INPUTS */
+.input-grande { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; font-family: 'Fraunces', serif; font-size: 28px; color: var(--ink); outline: none; margin-bottom: 10px; }
+.input-grande::placeholder { color: var(--ink3); }
+.input-grande:focus { border-color: var(--ink); }
+.input-normal { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-family: 'DM Mono', monospace; font-size: 13px; color: var(--ink); outline: none; margin-bottom: 10px; }
+.input-normal:focus { border-color: var(--ink); }
+select.input-normal { cursor: pointer; }
+
+/* CATEGORIAS */
+.cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.cat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 4px; text-align: center; cursor: pointer; font-size: 10px; font-family: 'Syne', sans-serif; font-weight: 600; color: var(--ink2); transition: all 0.15s; line-height: 1.3; }
+.cat span { font-size: 17px; display: block; margin-bottom: 3px; }
+.cat.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* BTN */
+.btn { width: 100%; border: none; border-radius: var(--radius-sm); padding: 13px; font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; cursor: pointer; transition: all 0.15s; }
+.btn-dark { background: var(--ink); color: #fff; }
+.btn-dark:hover { opacity: 0.85; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--ink2); margin-top: 8px; }
+
+/* TIPO TOGGLE */
+.tipo-row { display: flex; gap: 6px; margin-bottom: 10px; }
+.tipo-btn { flex: 1; padding: 9px; border-radius: var(--radius-sm); font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; cursor: pointer; border: 1px solid var(--border); background: var(--bg2); color: var(--ink2); transition: all 0.15s; }
+.tipo-btn.on-gasto { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+.tipo-btn.on-ganho { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+.tipo-btn.on-transf { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
+
+/* LISTA */
+.item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); animation: fadeIn 0.25s ease; }
+.item:last-child { border-bottom: none; }
+.item-left { display: flex; align-items: center; gap: 8px; }
+.item-emoji { font-size: 18px; width: 26px; text-align: center; }
+.item-cat { font-size: 9px; color: var(--ink3); font-family: 'Syne', sans-serif; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.item-desc { font-size: 12px; color: var(--ink2); }
+.item-conta-badge { font-size: 9px; color: var(--ink3); margin-top: 1px; }
+.item-val { font-family: 'Fraunces', serif; font-size: 18px; }
+.item-val.neg { color: var(--red); }
+.item-val.pos { color: var(--green); }
+.item-val.mov { color: var(--blue); }
+.item-time { font-size: 9px; color: var(--ink3); text-align: right; }
+.del-btn { background: none; border: none; color: var(--ink3); cursor: pointer; font-size: 12px; padding: 0 2px; margin-left: 4px; }
+.del-btn:hover { color: var(--red); }
+@keyframes fadeIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+
+/* TRANSFERÊNCIA */
+.transf-row { display: grid; grid-template-columns: 1fr 24px 1fr; gap: 6px; align-items: center; margin-bottom: 10px; }
+.transf-arrow { text-align: center; color: var(--ink3); font-size: 18px; }
+
+/* LINE */
+.line { display: flex; justify-content: space-between; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 8px; }
+.line:last-child { border-bottom: none; }
+.line-l { color: var(--ink2); flex: 1; line-height: 1.4; }
+.line-n { font-size: 10px; color: var(--ink3); margin-top: 2px; }
+.line-v { font-weight: 500; white-space: nowrap; }
+.red { color: var(--red); }
+.green { color: var(--green); }
+.gold { color: var(--gold); }
+.muted { color: var(--ink3); }
+.tag { font-size: 9px; padding: 2px 6px; border-radius: 20px; font-weight: 600; font-family: 'Syne', sans-serif; margin-left: 5px; }
+.tag-r { background: var(--red-bg); color: var(--red); }
+.tag-g { background: var(--green-bg); color: var(--green); }
+.tag-o { background: var(--gold-bg); color: var(--gold); }
+.tag-b { background: var(--blue-bg); color: var(--blue); }
+
+/* ALERT */
+.alert { border-radius: var(--radius-sm); padding: 10px 12px; font-size: 12px; line-height: 1.6; margin-bottom: 8px; }
+.alert-r { background: var(--red-bg); border: 1px solid #E8B0A0; color: #7A1A0A; }
+.alert-g { background: var(--green-bg); border: 1px solid #90C8AA; color: #1A5030; }
+.alert-o { background: var(--gold-bg); border: 1px solid #D4C080; color: #6A4A00; }
+hr { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+
+/* TETO BAR */
+.teto-wrap { background: var(--bg2); border-radius: 4px; height: 8px; overflow: hidden; margin: 8px 0 4px; }
+.teto-bar { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+.teto-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink3); }
+
+/* PLANO */
+.tl { position: relative; padding-left: 20px; }
+.tl::before { content:''; position:absolute; left:5px; top:4px; bottom:4px; width:1px; background:var(--border); }
+.tl-item { position:relative; margin-bottom:16px; }
+.tl-dot { position:absolute; left:-17px; top:4px; width:8px; height:8px; border-radius:50%; background:var(--ink3); border:2px solid var(--bg); }
+.tl-dot.now { background:var(--ink); }
+.tl-dot.done { background:var(--green); }
+.tl-mes { font-family:'Syne',sans-serif; font-size:9px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink3); margin-bottom:3px; }
+.tl-title { font-size:13px; color:var(--ink); margin-bottom:2px; font-weight:500; }
+.tl-sub { font-size:11px; color:var(--ink3); line-height:1.5; }
+
+/* EMPTY */
+.empty { text-align:center; padding:2rem 1rem; color:var(--ink3); font-size:12px; }
+.empty-icon { font-size:28px; margin-bottom:8px; }
+
+/* SEÇÃO */
+.sec-title { font-family:'Syne',sans-serif; font-size:9px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink3); margin:16px 0 8px; }
+
+/* CONTA SELECTOR */
+.select-conta { width:100%; background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; font-family:'DM Mono',monospace; font-size:12px; color:var(--ink); outline:none; cursor:pointer; margin-bottom:10px; }
+.select-conta:focus { border-color:var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-label">Financeiro Pessoal</div>
+      <div class="hdr-name">Sabrina Dell</div>
+    </div>
+    <div class="hdr-date" id="hdr-date"></div>
+  </div>
+  <div id="saldo-total" style="display:none"></div>
+  <div id="saldo-livre" style="display:none"></div>
+  <div class="tabs">
+    <button class="tab active" onclick="goTab('registrar',this)">+ Lançar</button>
+    <button class="tab" onclick="goTab('contas',this)">Contas</button>
+    <button class="tab" onclick="goTab('junho',this)">Junho</button>
+    <button class="tab" onclick="goTab('plano',this)">Plano</button>
+    <button class="tab" onclick="goTab('historico',this)">Histórico</button>
+  </div>
+</div>
+
+<!-- ===== LANÇAR ===== -->
+<div id="pane-registrar" class="pane active">
+
+  <div class="tipo-row">
+    <button class="tipo-btn on-gasto" id="btn-gasto" onclick="setTipo('gasto')">⬇ GASTO</button>
+    <button class="tipo-btn" id="btn-ganho" onclick="setTipo('ganho')">⬆ GANHO</button>
+    <button class="tipo-btn" id="btn-transf" onclick="setTipo('transf')">⇄ TRANSF.</button>
+  </div>
+
+  <!-- GASTO -->
+  <div id="form-gasto">
+    <input class="input-grande" type="number" id="val-gasto" placeholder="0,00" inputmode="decimal" step="0.01">
+    <select class="select-conta" id="conta-gasto">
+      <option value="">Saiu de qual conta?</option>
+      <option value="nubank_pf">Nubank PF</option>
+      <option value="nubank_pj">Nubank PJ</option>
+      <option value="santander">Santander</option>
+      <option value="mp_conta">Mercado Pago conta</option>
+      <option value="mp_caixinha">Mercado Pago caixinha</option>
+      <option value="nubank_caixinha">Nubank PJ caixinha</option>
+    </select>
+    <div class="cats" id="cats-gasto">
+      <button class="cat" onclick="selCat(this,'🛒','Mercado')"><span>🛒</span>Mercado</button>
+      <button class="cat" onclick="selCat(this,'🍽️','Alimentação')"><span>🍽️</span>Aliment.</button>
+      <button class="cat" onclick="selCat(this,'🚗','Transporte')"><span>🚗</span>Transp.</button>
+      <button class="cat" onclick="selCat(this,'🎉','Lazer')"><span>🎉</span>Lazer</button>
+      <button class="cat" onclick="selCat(this,'💊','Saúde')"><span>💊</span>Saúde</button>
+      <button class="cat" onclick="selCat(this,'🛍️','Compras')"><span>🛍️</span>Compras</button>
+      <button class="cat" onclick="selCat(this,'💳','Fatura')"><span>💳</span>Fatura</button>
+      <button class="cat" onclick="selCat(this,'🏠','Casa')"><span>🏠</span>Casa</button>
+      <button class="cat" onclick="selCat(this,'📱','Assinat.')"><span>📱</span>Assinat.</button>
+      <button class="cat" onclick="selCat(this,'💰','Emprést.')"><span>💰</span>Emprést.</button>
+      <button class="cat" onclick="selCat(this,'📊','DAS/Tax')"><span>📊</span>DAS/Tax</button>
+      <button class="cat" onclick="selCat(this,'💸','Outros')"><span>💸</span>Outros</button>
+    </div>
+    <input class="input-normal" type="text" id="desc-gasto" placeholder="Descrição (opcional)...">
+    <button class="btn btn-dark" onclick="lancarGasto()">REGISTRAR GASTO</button>
+  </div>
+
+  <!-- GANHO -->
+  <div id="form-ganho" style="display:none">
+    <input class="input-grande" type="number" id="val-ganho" placeholder="0,00" inputmode="decimal" step="0.01">
+    <select class="select-conta" id="conta-ganho">
+      <option value="">Entrou em qual conta?</option>
+      <option value="nubank_pf">Nubank PF</option>
+      <option value="nubank_pj">Nubank PJ</option>
+      <option value="santander">Santander</option>
+      <option value="mp_conta">Mercado Pago conta</option>
+      <option value="mp_caixinha">Mercado Pago caixinha</option>
+      <option value="nubank_caixinha">Nubank PJ caixinha</option>
+    </select>
+    <select class="select-conta" id="origem-ganho">
+      <option value="">Origem do ganho</option>
+      <option value="Bevance fixo">Bevance — fixo</option>
+      <option value="Bevance comissão">Bevance — comissão</option>
+      <option value="BM">Bela Maria</option>
+      <option value="Edgar compartilhado">Edgar — compartilhado</option>
+      <option value="Outro cliente">Outro cliente</option>
+      <option value="Outros">Outros</option>
+    </select>
+    <input class="input-normal" type="text" id="desc-ganho" placeholder="Descrição (opcional)...">
+    <button class="btn btn-dark" style="background:var(--green)" onclick="lancarGanho()">REGISTRAR GANHO</button>
+  </div>
+
+  <!-- TRANSFERÊNCIA -->
+  <div id="form-transf" style="display:none">
+    <input class="input-grande" type="number" id="val-transf" placeholder="0,00" inputmode="decimal" step="0.01">
+    <div class="transf-row">
+      <select class="select-conta" style="margin:0" id="de-transf">
+        <option value="">De qual conta</option>
+        <option value="nubank_pf">Nubank PF</option>
+        <option value="nubank_pj">Nubank PJ</option>
+        <option value="santander">Santander</option>
+        <option value="mp_conta">Mercado Pago conta</option>
+        <option value="mp_caixinha">Mercado Pago caixinha</option>
+        <option value="nubank_caixinha">Nubank PJ caixinha</option>
+      </select>
+      <div class="transf-arrow">→</div>
+      <select class="select-conta" style="margin:0" id="para-transf">
+        <option value="">Para qual conta</option>
+        <option value="nubank_pf">Nubank PF</option>
+        <option value="nubank_pj">Nubank PJ</option>
+        <option value="santander">Santander</option>
+        <option value="mp_conta">Mercado Pago conta</option>
+        <option value="mp_caixinha">Mercado Pago caixinha</option>
+        <option value="nubank_caixinha">Nubank PJ caixinha</option>
+      </select>
+    </div>
+    <input class="input-normal" type="text" id="desc-transf" placeholder="Motivo (ex: pagar empréstimo)..." style="margin-top:8px">
+    <button class="btn btn-dark" style="background:var(--blue)" onclick="lancarTransf()">REGISTRAR TRANSFERÊNCIA</button>
+  </div>
+
+  <!-- RESUMO HOJE -->
+  <div class="sec-title">Hoje</div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div>
+        <div style="font-size:10px;color:var(--ink3)">Gastou hoje</div>
+        <div style="font-family:'Fraunces',serif;font-size:22px" class="red" id="hoje-total">R$ 0,00</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:10px;color:var(--ink3)">Teto diário</div>
+        <div style="font-family:'Fraunces',serif;font-size:18px;color:var(--ink2)" id="teto-val">R$ 15,50</div>
+      </div>
+    </div>
+    <div class="teto-wrap"><div class="teto-bar" id="teto-bar" style="background:var(--red);width:0%"></div></div>
+    <div class="teto-labels"><span id="teto-pct">0% usado</span><span id="teto-sobra">R$ 15,50 livre</span></div>
+  </div>
+
+  <div id="lista-hoje-wrap" style="display:none">
+    <div class="sec-title">Lançamentos de hoje</div>
+    <div class="card"><div id="lista-hoje"></div></div>
+  </div>
+</div>
+
+<!-- ===== CONTAS ===== -->
+<div id="pane-contas" class="pane">
+  <div class="sec-title">Atualizar saldos</div>
+  <div class="alert alert-o">Atualize os saldos sempre que verificar os apps dos bancos.</div>
+  <div id="contas-form"></div>
+  <button class="btn btn-dark" onclick="salvarContas()">SALVAR SALDOS</button>
+
+  <div class="sec-title" style="margin-top:16px">Posição atual</div>
+  <div id="contas-display"></div>
+</div>
+
+<!-- ===== JUNHO ===== -->
+<div id="pane-junho" class="pane">
+  <div class="alert alert-r">
+    🚨 Will Bank R$ 351 vence amanhã (dia 10). Resgatar da caixinha MP e pagar.
+  </div>
+  <div class="alert alert-r">
+    🚨 Empréstimo Santander R$ 722,17 débito automático dia 13. Transferir R$ 22,19 da caixinha MP para o Santander antes de sexta.
+  </div>
+
+  <div class="card">
+    <div class="card-title">O que falta pagar em junho</div>
+    <div class="line"><div class="line-l">Will Bank <span class="tag tag-r">amanhã</span></div><div class="line-v red">R$ 351,00</div></div>
+    <div class="line"><div class="line-l">Empréstimo Santander <span class="tag tag-r">dia 13</span><div class="line-n">transferir R$ 22,19 da caixinha MP primeiro</div></div><div class="line-v red">R$ 722,17</div></div>
+    <div class="line"><div class="line-l">Sua parte custo fixo casa (30%)<div class="line-n">condomínio + internet + energia</div></div><div class="line-v red">R$ 835,33</div></div>
+    <div class="line"><div class="line-l">DAS + Apple + Vivo</div><div class="line-v red">R$ 224,90</div></div>
+    <hr>
+    <div class="line"><div class="line-l" style="font-weight:600">Total a pagar</div><div class="line-v red" style="font-size:16px">R$ 2.133,40</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">De onde sai cada pagamento</div>
+    <div class="line"><div class="line-l">Will Bank R$ 351</div><div class="line-v">Caixinha MP → MP conta → pagar</div></div>
+    <div class="line"><div class="line-l">Empréstimo Santander R$ 722,17</div><div class="line-v">Santander (R$ 699,98) + caixinha MP (R$ 22,19)</div></div>
+    <div class="line"><div class="line-l">Casa + DAS + Apple + Vivo R$ 1.060,23</div><div class="line-v">Caixinha MP</div></div>
+    <hr>
+    <div class="line"><div class="line-l">Total a resgatar da caixinha MP</div><div class="line-v red">~ R$ 1.433</div></div>
+    <div class="line"><div class="line-l">Caixinha MP depois de tudo</div><div class="line-v gold">~ R$ 3.150</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Variável da Bevance — dia 15</div>
+    <div class="line"><div class="line-l">Quando entrar → vai direto para caixinha MP</div><div class="line-v green">+ ?</div></div>
+    <div class="alert alert-g" style="margin-top:8px;margin-bottom:0">Qualquer valor que entrar já recompõe a caixinha. Junho fecha sem dívida nova.</div>
+  </div>
+</div>
+
+<!-- ===== PLANO ===== -->
+<div id="pane-plano" class="pane">
+
+  <div class="card">
+    <div class="card-title">Regra dos dois bolsos</div>
+    <div style="background:var(--ink);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px">
+      <div class="line" style="border-color:rgba(255,255,255,0.1)"><div class="line-l" style="color:rgba(255,255,255,0.6)">40% do fixo → guardar todo mês</div><div class="line-v" style="color:#7FE5AA">R$ 1.800</div></div>
+      <div class="line" style="border-color:rgba(255,255,255,0.1)"><div class="line-l" style="color:rgba(255,255,255,0.6)">90% do variável → guardar quando entrar</div><div class="line-v" style="color:#7FE5AA">R$ ?</div></div>
+      <div class="line" style="border-bottom:none"><div class="line-l" style="color:rgba(255,255,255,0.6)">A partir de julho: + R$ 291 Will Bank liberado</div><div class="line-v" style="color:#7FE5AA">+ R$ 291</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Faturas por mês — tendência de queda</div>
+    <div class="line"><div class="line-l">Junho <span class="tag tag-r">pico</span></div><div class="line-v red">R$ 1.047</div></div>
+    <div class="line"><div class="line-l">Julho <span class="tag tag-g">cai</span></div><div class="line-v gold">R$ 739</div></div>
+    <div class="line"><div class="line-l">Agosto</div><div class="line-v gold">R$ 679</div></div>
+    <div class="line"><div class="line-l">Setembro</div><div class="line-v gold">R$ 591</div></div>
+    <div class="line"><div class="line-l">Outubro</div><div class="line-v green">R$ 406</div></div>
+    <div class="line"><div class="line-l">Novembro</div><div class="line-v gold">R$ 591</div></div>
+    <div class="line"><div class="line-l">Dezembro</div><div class="line-v green">R$ 481</div></div>
+    <div class="alert alert-g" style="margin-top:10px;margin-bottom:0">O pico foi junho. Daqui para frente só cai.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Linha do tempo</div>
+    <div class="tl">
+      <div class="tl-item"><div class="tl-dot now"></div><div class="tl-mes">Jun 2026</div><div class="tl-title">Mês de contenção</div><div class="tl-sub">Usar reserva para cobrir. Variável da Bevance dia 15 recompõe.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-mes">Jul–Ago 2026</div><div class="tl-title">Retomar + portabilidade</div><div class="tl-sub">Variável volta. Acionar portabilidade do empréstimo 5,29%/mês. Economiza ~R$ 290/mês na parcela.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-mes">Out 2026</div><div class="tl-title">Quitar Contrato FGTS</div><div class="tl-sub">Saldo R$ 3.528. Uma variável boa cobre. Libera R$ 734/mês.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-mes">Jan 2028</div><div class="tl-title">Zero dívidas</div><div class="tl-sub">Contrato 2 encerra. R$ 722/mês livre para investir.</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-mes">2028+</div><div class="tl-title">Fase de crescimento</div><div class="tl-sub">Sem parcelas. Guardar 60%+ da renda fixa. Tesouro, fundos, expandir SAMKT.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Regras de ouro</div>
+    <div class="line"><div class="line-l">Variável entra → vai direto para caixinha MP no mesmo dia</div><div class="line-v green">✓</div></div>
+    <div class="line"><div class="line-l">Diferença do Will Bank (R$ 291) → guardar todo mês</div><div class="line-v green">✓</div></div>
+    <div class="line"><div class="line-l">Todo gasto registrado na hora com conta de origem</div><div class="line-v green">✓</div></div>
+    <div class="line"><div class="line-l">Mês fraco não quebra a meta — usa reserva sem culpa</div><div class="line-v green">✓</div></div>
+  </div>
+</div>
+
+<!-- ===== HISTÓRICO ===== -->
+<div id="pane-historico" class="pane">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div class="sec-title" style="margin:0">Todos os lançamentos</div>
+    <div id="hist-total" style="font-family:'Fraunces',serif;font-size:18px" class="red"></div>
+  </div>
+  <div class="card"><div id="lista-hist"><div class="empty"><div class="empty-icon">📋</div>Nenhum lançamento ainda.</div></div></div>
+  <button class="btn btn-outline" onclick="exportar()">⬇ Exportar CSV</button>
+</div>
+
+<script>
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxb-jxIWxy8E9utZyti85l-DHqZqpATOgTsEHXiVylGynukpZNqkIMSXLi1Z_kT54nS/exec';
+
+const CONTAS_DEF = [
+  { id:'nubank_pf',      nome:'Nubank PF',          caixinha:false },
+  { id:'nubank_pj',      nome:'Nubank PJ',           caixinha:false },
+  { id:'santander',      nome:'Santander',           caixinha:false },
+  { id:'mp_conta',       nome:'Mercado Pago',        caixinha:false },
+  { id:'mp_caixinha',    nome:'MP Caixinha 115%',    caixinha:true  },
+  { id:'nubank_caixinha',nome:'Nubank PJ Caixinha',  caixinha:true  },
+];
+
+const SALDOS_INIT = { nubank_pf:6.36, nubank_pj:29.36, santander:699.98, mp_conta:183.50, mp_caixinha:4583.52, nubank_caixinha:13.61 };
+
+let lancamentos = JSON.parse(localStorage.getItem('lanc_sab') || '[]');
+let saldos = JSON.parse(localStorage.getItem('saldos_sab') || JSON.stringify(SALDOS_INIT));
+let catSel = null; let catEmoji = null; let tipoAtual = 'gasto';
+
+// ---- INIT ----
+function init() {
+  const d = new Date();
+  document.getElementById('hdr-date').innerHTML = d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(',','') + '<br>' + d.getFullYear();
+  renderContas();
+  renderHist();
+  renderHoje();
+  updateHeader();
+}
+
+// ---- TABS ----
+function goTab(id, btn) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('pane-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ---- TIPO ----
+function setTipo(t) {
+  tipoAtual = t;
+  document.getElementById('form-gasto').style.display = t === 'gasto' ? '' : 'none';
+  document.getElementById('form-ganho').style.display = t === 'ganho' ? '' : 'none';
+  document.getElementById('form-transf').style.display = t === 'transf' ? '' : 'none';
+  ['gasto','ganho','transf'].forEach(x => {
+    const b = document.getElementById('btn-'+x);
+    b.className = 'tipo-btn' + (x===t ? ' on-'+x : '');
+  });
+}
+
+// ---- CAT ----
+function selCat(btn, emoji, nome) {
+  document.querySelectorAll('#cats-gasto .cat').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  catSel = nome; catEmoji = emoji;
+}
+
+// ---- LANÇAR GASTO ----
+function lancarGasto() {
+  const val = parseFloat(document.getElementById('val-gasto').value);
+  const conta = document.getElementById('conta-gasto').value;
+  const desc = document.getElementById('desc-gasto').value;
+  if (!val || val <= 0) { flash('val-gasto'); return; }
+  if (!conta) { flash('conta-gasto'); return; }
+  if (!catSel) { flashCats(); return; }
+  const now = new Date();
+  const lanc = { id:Date.now(), tipo:'gasto', valor:val, conta, categoria:catSel, emoji:catEmoji, descricao:desc||catSel, hora:fmt_hora(now), data:fmt_data(now) };
+  saldos[conta] = (saldos[conta]||0) - val;
+  salvarTudo(lanc);
+  resetGasto();
+  feedbackBtn(document.querySelector('#form-gasto .btn'), '✓ REGISTRADO!', 'var(--green)');
+  enviarSheets(lanc);
+}
+
+// ---- LANÇAR GANHO ----
+function lancarGanho() {
+  const val = parseFloat(document.getElementById('val-ganho').value);
+  const conta = document.getElementById('conta-ganho').value;
+  const origem = document.getElementById('origem-ganho').value;
+  const desc = document.getElementById('desc-ganho').value;
+  if (!val || val <= 0) { flash('val-ganho'); return; }
+  if (!conta) { flash('conta-ganho'); return; }
+  const now = new Date();
+  const lanc = { id:Date.now(), tipo:'ganho', valor:val, conta, categoria:origem||'Ganho', emoji:'💵', descricao:desc||origem||'Ganho', hora:fmt_hora(now), data:fmt_data(now) };
+  saldos[conta] = (saldos[conta]||0) + val;
+  salvarTudo(lanc);
+  document.getElementById('val-ganho').value='';
+  document.getElementById('desc-ganho').value='';
+  feedbackBtn(document.querySelector('#form-ganho .btn'), '✓ REGISTRADO!', 'var(--green)');
+  enviarSheets(lanc);
+}
+
+// ---- LANÇAR TRANSFERÊNCIA ----
+function lancarTransf() {
+  const val = parseFloat(document.getElementById('val-transf').value);
+  const de = document.getElementById('de-transf').value;
+  const para = document.getElementById('para-transf').value;
+  const desc = document.getElementById('desc-transf').value;
+  if (!val || val <= 0) { flash('val-transf'); return; }
+  if (!de) { flash('de-transf'); return; }
+  if (!para) { flash('para-transf'); return; }
+  if (de === para) { alert('Conta de origem e destino são iguais.'); return; }
+  const now = new Date();
+  const nomeD = CONTAS_DEF.find(c=>c.id===de)?.nome||de;
+  const nomeP = CONTAS_DEF.find(c=>c.id===para)?.nome||para;
+  const lanc = { id:Date.now(), tipo:'transf', valor:val, conta:de, contaDest:para, categoria:'Transferência', emoji:'⇄', descricao:desc||`${nomeD} → ${nomeP}`, hora:fmt_hora(now), data:fmt_data(now) };
+  saldos[de] = (saldos[de]||0) - val;
+  saldos[para] = (saldos[para]||0) + val;
+  salvarTudo(lanc);
+  document.getElementById('val-transf').value='';
+  document.getElementById('desc-transf').value='';
+  feedbackBtn(document.querySelector('#form-transf .btn'), '✓ TRANSFERÊNCIA REGISTRADA!', 'var(--blue)');
+  enviarSheets(lanc);
+}
+
+// ---- SALVAR ----
+function salvarTudo(lanc) {
+  lancamentos.unshift(lanc);
+  localStorage.setItem('lanc_sab', JSON.stringify(lancamentos));
+  localStorage.setItem('saldos_sab', JSON.stringify(saldos));
+  renderHist();
+  renderHoje();
+  updateHeader();
+  renderContas();
+}
+
+// ---- DELETE ----
+function delLanc(id) {
+  const lanc = lancamentos.find(l=>l.id===id);
+  if (!lanc) return;
+  if (lanc.tipo==='gasto') saldos[lanc.conta] = (saldos[lanc.conta]||0) + lanc.valor;
+  if (lanc.tipo==='ganho') saldos[lanc.conta] = (saldos[lanc.conta]||0) - lanc.valor;
+  if (lanc.tipo==='transf') { saldos[lanc.conta] = (saldos[lanc.conta]||0) + lanc.valor; saldos[lanc.contaDest] = (saldos[lanc.contaDest]||0) - lanc.valor; }
+  lancamentos = lancamentos.filter(l=>l.id!==id);
+  localStorage.setItem('lanc_sab', JSON.stringify(lancamentos));
+  localStorage.setItem('saldos_sab', JSON.stringify(saldos));
+  renderHist(); renderHoje(); updateHeader(); renderContas();
+}
+
+// ---- RENDER HEADER ----
+function updateHeader() {
+  const total = Object.values(saldos).reduce((a,b)=>a+b,0);
+  const livre = CONTAS_DEF.filter(c=>!c.caixinha).reduce((a,c)=>a+(saldos[c.id]||0),0);
+  document.getElementById('saldo-total').textContent = fmtR(total);
+  document.getElementById('saldo-livre').textContent = fmtR(livre);
+}
+
+// ---- RENDER CONTAS ----
+function renderContas() {
+  // Form de atualização
+  let html = '';
+  CONTAS_DEF.forEach(c => {
+    html += `<div style="margin-bottom:8px">
+      <div style="font-size:10px;color:var(--ink3);font-family:'Syne',sans-serif;font-weight:600;letter-spacing:0.05em;margin-bottom:4px">${c.nome}${c.caixinha?' (caixinha)':''}</div>
+      <input class="input-normal" style="margin:0" type="number" id="saldo-input-${c.id}" value="${(saldos[c.id]||0).toFixed(2)}" step="0.01" placeholder="0.00">
+    </div>`;
+  });
+  document.getElementById('contas-form').innerHTML = html;
+
+  // Display
+  let d = '';
+  CONTAS_DEF.forEach(c => {
+    const s = saldos[c.id]||0;
+    d += `<div class="card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:600;color:var(--ink2)">${c.nome}</div>
+        ${c.caixinha?'<div style="font-size:9px;color:var(--green)">rende CDI+</div>':''}
+      </div>
+      <div style="font-family:'Fraunces',serif;font-size:20px;color:${s>=0?'var(--ink)':'var(--red)'}">${fmtR(s)}</div>
+    </div>`;
+  });
+  document.getElementById('contas-display').innerHTML = d;
+}
+
+function salvarContas() {
+  CONTAS_DEF.forEach(c => {
+    const v = parseFloat(document.getElementById('saldo-input-'+c.id)?.value||0);
+    saldos[c.id] = isNaN(v)?0:v;
+  });
+  localStorage.setItem('saldos_sab', JSON.stringify(saldos));
+  updateHeader();
+  renderContas();
+  alert('✓ Saldos salvos!');
+}
+
+// ---- RENDER HOJE ----
+function renderHoje() {
+  const hoje = fmt_data(new Date());
+  const gastos_hoje = lancamentos.filter(l=>l.data===hoje && l.tipo==='gasto');
+  const total = gastos_hoje.reduce((a,l)=>a+l.valor,0);
+  const teto = 15.50;
+  document.getElementById('hoje-total').textContent = fmtR(total);
+  const pct = Math.min((total/teto)*100,100);
+  const bar = document.getElementById('teto-bar');
+  bar.style.width = pct+'%';
+  bar.style.background = pct>90?'var(--red)':pct>60?'var(--gold)':'var(--green)';
+  document.getElementById('teto-pct').textContent = Math.round(pct)+'% usado';
+  document.getElementById('teto-sobra').textContent = fmtR(Math.max(teto-total,0))+' livre';
+
+  const wrap = document.getElementById('lista-hoje-wrap');
+  const lista = document.getElementById('lista-hoje');
+  const todos_hoje = lancamentos.filter(l=>l.data===hoje);
+  if (todos_hoje.length===0) { wrap.style.display='none'; return; }
+  wrap.style.display='';
+  lista.innerHTML = todos_hoje.map(l=>itemHTML(l)).join('');
+}
+
+// ---- RENDER HIST ----
+function renderHist() {
+  const el = document.getElementById('lista-hist');
+  const tot = document.getElementById('hist-total');
+  if (lancamentos.length===0) {
+    el.innerHTML='<div class="empty"><div class="empty-icon">📋</div>Nenhum lançamento ainda.</div>';
+    tot.textContent='';
+    return;
+  }
+  const totalGastos = lancamentos.filter(l=>l.tipo==='gasto').reduce((a,l)=>a+l.valor,0);
+  tot.textContent = fmtR(totalGastos);
+  el.innerHTML = lancamentos.map(l=>itemHTML(l)).join('');
+}
+
+function itemHTML(l) {
+  const nomeConta = CONTAS_DEF.find(c=>c.id===l.conta)?.nome||l.conta;
+  const nomeContaDest = l.contaDest ? CONTAS_DEF.find(c=>c.id===l.contaDest)?.nome||l.contaDest : '';
+  const valClass = l.tipo==='gasto'?'neg':l.tipo==='ganho'?'pos':'mov';
+  const sinal = l.tipo==='gasto'?'-':l.tipo==='ganho'?'+':'⇄';
+  return `<div class="item">
+    <div class="item-left">
+      <div class="item-emoji">${l.emoji}</div>
+      <div>
+        <div class="item-cat">${l.categoria}</div>
+        <div class="item-desc">${l.descricao}</div>
+        <div class="item-conta-badge">${nomeConta}${nomeContaDest?' → '+nomeContaDest:''}</div>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div class="item-val ${valClass}">${sinal}${fmtR(l.valor)}</div>
+      <div class="item-time">${l.data} ${l.hora} <button class="del-btn" onclick="delLanc(${l.id})">✕</button></div>
+    </div>
+  </div>`;
+}
+
+// ---- SHEETS ----
+async function enviarSheets(l) {
+  try {
+    await fetch(SHEETS_URL, {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ data:l.data, hora:l.hora, categoria:l.categoria, descricao:l.descricao, valor:l.valor, tipo:l.tipo, conta:CONTAS_DEF.find(c=>c.id===l.conta)?.nome||l.conta })
+    });
+  } catch(e) {}
+}
+
+// ---- EXPORT ----
+function exportar() {
+  if (!lancamentos.length) return;
+  const h = 'Data,Hora,Tipo,Categoria,Descricao,Valor,Conta\n';
+  const r = lancamentos.map(l=>`${l.data},${l.hora},${l.tipo},${l.categoria},"${l.descricao}",${l.valor.toFixed(2)},${CONTAS_DEF.find(c=>c.id===l.conta)?.nome||l.conta}`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([h+r],{type:'text/csv;charset=utf-8;'}));
+  a.download = 'financeiro_sabrina.csv'; a.click();
+}
+
+// ---- UTILS ----
+function fmtR(v) { return 'R$ '+Math.abs(v).toFixed(2).replace('.',','); }
+function fmt_data(d) { return d.toLocaleDateString('pt-BR'); }
+function fmt_hora(d) { return d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function flash(id) { const el=document.getElementById(id); el.style.borderColor='var(--red)'; setTimeout(()=>el.style.borderColor='',1200); }
+function flashCats() { document.querySelectorAll('#cats-gasto .cat').forEach(b=>{b.style.borderColor='var(--red)';setTimeout(()=>b.style.borderColor='',1200);}); }
+function resetGasto() { document.getElementById('val-gasto').value=''; document.getElementById('desc-gasto').value=''; document.getElementById('conta-gasto').value=''; document.querySelectorAll('#cats-gasto .cat').forEach(b=>b.classList.remove('on')); catSel=null; catEmoji=null; }
+function feedbackBtn(btn, txt, bg) { const orig=btn.textContent; const origBg=btn.style.background; btn.textContent=txt; btn.style.background=bg; setTimeout(()=>{btn.textContent=orig;btn.style.background=origBg;},2000); }
+document.addEventListener('keydown', e=>{ if(e.key==='Enter'){ if(tipoAtual==='gasto')lancarGasto(); else if(tipoAtual==='ganho')lancarGanho(); else lancarTransf(); }});
+init();
+</script>
+</body>
+</html>
